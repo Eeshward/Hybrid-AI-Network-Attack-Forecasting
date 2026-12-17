@@ -1,0 +1,222 @@
+{
+  "xgb_accuracy": 0.9375,
+  "xgb_macro_f1": 0.8450869973019149,
+  "classes": [
+    "BENIGN",
+    "Botnet",
+    "Brute Force",
+    "DDoS",
+    "DoS",
+    "Port Scan"
+  ],
+  "features": [
+    "Flow Duration",
+    "Total Fwd Packets",
+    "Total Backward Packets",
+    "Total Length of Fwd Packets",
+    "Total Length of Bwd Packets",
+    "Flow Bytes/s",
+    "Flow Packets/s",
+    "Fwd Packet Length Mean",
+    "Bwd Packet Length Mean",
+    "SYN Flag Count",
+    "ACK Flag Count",
+    "Average Packet Size"
+  ],
+  "classification_report": {
+    "BENIGN": {
+      "precision": 0.9947089947089947,
+      "recall": 0.9960264900662251,
+      "f1-score": 0.9953673064195897,
+      "support": 755.0
+    },
+    "Botnet": {
+      "precision": 0.6226415094339622,
+      "recall": 0.5689655172413793,
+      "f1-score": 0.5945945945945946,
+      "support": 58.0
+    },
+    "Brute Force": {
+      "precision": 0.7333333333333333,
+      "recall": 0.7764705882352941,
+      "f1-score": 0.7542857142857143,
+      "support": 85.0
+    },
+    "DDoS": {
+      "precision": 0.8780487804878049,
+      "recall": 0.9391304347826087,
+      "f1-score": 0.907563025210084,
+      "support": 115.0
+    },
+    "DoS": {
+      "precision": 0.8620689655172413,
+      "recall": 0.7894736842105263,
+      "f1-score": 0.8241758241758241,
+      "support": 95.0
+    },
+    "Port Scan": {
+      "precision": 1.0,
+      "recall": 0.9891304347826086,
+      "f1-score": 0.994535519125683,
+      "support": 92.0
+    },
+    "accuracy": 0.9375,
+    "macro avg": {
+      "precision": 0.8484669305802227,
+      "recall": 0.8431995248864403,
+      "f1-score": 0.8450869973019149,
+      "support": 1200.0
+    },
+    "weighted avg": {
+      "precision": 0.9369366611383582,
+      "recall": 0.9375,
+      "f1-score": 0.9368890062524903,
+      "support": 1200.0
+    }
+  },
+  "confusion_matrix": [
+    [
+      752,
+      0,
+      3,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      33,
+      21,
+      0,
+      4,
+      0
+    ],
+    [
+      4,
+      15,
+      66,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      108,
+      7,
+      0
+    ],
+    [
+      0,
+      5,
+      0,
+      15,
+      75,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      1,
+      91
+    ]
+  ],
+  "feature_importance": [
+    {
+      "feature": "Flow Packets/s",
+      "importance": 0.3055895268917084
+    },
+    {
+      "feature": "Flow Bytes/s",
+      "importance": 0.25649264454841614
+    },
+    {
+      "feature": "SYN Flag Count",
+      "importance": 0.10241103917360306
+    },
+    {
+      "feature": "Total Fwd Packets",
+      "importance": 0.08759219199419022
+    },
+    {
+      "feature": "Total Length of Fwd Packets",
+      "importance": 0.0825238823890686
+    },
+    {
+      "feature": "Flow Duration",
+      "importance": 0.07065977901220322
+    },
+    {
+      "feature": "Total Backward Packets",
+      "importance": 0.0463557131588459
+    },
+    {
+      "feature": "Total Length of Bwd Packets",
+      "importance": 0.013095579110085964
+    },
+    {
+      "feature": "Average Packet Size",
+      "importance": 0.010755429975688457
+    },
+    {
+      "feature": "Fwd Packet Length Mean",
+      "importance": 0.008466522209346294
+    },
+    {
+      "feature": "Bwd Packet Length Mean",
+      "importance": 0.008064956404268742
+    },
+    {
+      "feature": "ACK Flag Count",
+      "importance": 0.007992738857865334
+    }
+  ],
+  "train_rows": 4800,
+  "test_rows": 1200,
+  "lstm_test_loss": 0.6637701988220215,
+  "lstm_test_accuracy": 0.629382312297821,
+  "lstm_train_accuracy": [
+    0.6083967685699463,
+    0.6258286237716675,
+    0.626565158367157,
+    0.626565158367157,
+    0.6282837986946106,
+    0.6270562410354614,
+    0.6295114159584045,
+    0.6263196468353271
+  ],
+  "lstm_val_accuracy": [
+    0.6439499258995056,
+    0.6453407406806946,
+    0.6453407406806946,
+    0.6453407406806946,
+    0.6411682963371277,
+    0.6383866667747498,
+    0.6383866667747498,
+    0.6425591111183167
+  ],
+  "lstm_train_loss": [
+    0.6707186698913574,
+    0.6587986350059509,
+    0.6587513089179993,
+    0.6568090915679932,
+    0.6565837860107422,
+    0.6553174257278442,
+    0.6534463763237,
+    0.6526557207107544
+  ],
+  "lstm_val_loss": [
+    0.6529541611671448,
+    0.6537944078445435,
+    0.6538039445877075,
+    0.654330849647522,
+    0.6551482677459717,
+    0.6554725170135498,
+    0.6559512615203857,
+    0.657346785068512
+  ],
+  "sequence_length": 10
+}

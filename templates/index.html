@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="CyberShield AI hybrid network attack forecasting, detection and defense dashboard" />
+  <title>CyberShield AI | Network Attack Forecasting & Defense</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet"
+      href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-shield">CS</div>
+      <div><h1>CyberShield AI</h1><p>Network Attack Forecasting & Defense</p></div>
+      <button class="icon-btn mobile-only" id="sidebarClose" aria-label="Close sidebar">×</button>
+    </div>
+
+    <nav class="sidebar-nav" aria-label="Main navigation">
+      <button class="nav-item active" data-view="overview"><span class="nav-icon">▦</span><span>Dashboard</span></button>
+      <button class="nav-item" data-view="risk"><span class="nav-icon">◫</span><span>Risk Intelligence</span></button>
+      <button class="nav-item" data-view="traffic"><span class="nav-icon">▥</span><span>Traffic Monitor</span></button>
+      <button class="nav-item" data-view="attacks"><span class="nav-icon">◎</span><span>Attack Analytics</span></button>
+      <button class="nav-item" data-view="models"><span class="nav-icon">▣</span><span>Model Insights</span></button>
+      <button class="nav-item" data-view="defense"><span class="nav-icon">◇</span><span>Defense Center</span></button>
+      <button class="nav-item" data-view="manual"><span class="nav-icon">◈</span><span>Manual Test</span></button>
+      <button class="nav-item" data-view="reports"><span class="nav-icon">▤</span><span>Reports</span></button>
+      <button class="nav-item" data-view="dataset"><span class="nav-icon">▱</span><span>Dataset Explorer</span></button>
+      <button class="nav-item" data-view="guide"><span class="nav-icon">▧</span><span>Project Guide</span></button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="globe-orb">◎</div>
+      <p>Detect Today<br>Predict Tomorrow<br>Safer Networks Always</p>
+    </div>
+  </aside>
+
+  <div class="workspace">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" id="menuBtn">☰</button>
+      <div class="search-box"><span>⌕</span><input id="globalSearch" placeholder="Search IP, attack type, or keyword..." /></div>
+      <div class="topbar-right">
+        <div class="system-online"><i></i><div><b id="systemState">System Online</b><small>Real-time Monitoring</small></div></div>
+        <button class="notification-btn" title="Notifications">♢<span id="notificationCount">0</span></button>
+        <div class="user-chip"><div class="avatar">E</div><div><b>Eshwar</b><small>Administrator</small></div><span>⌄</span></div>
+        <div class="clock"><span id="clockDate">--</span><strong id="clockTime">--</strong></div>
+      </div>
+    </header>
+
+    {% if not ready %}
+    <div class="warning-banner"><b>Models are not trained yet.</b> Run <code>python generate_demo_data.py</code>, <code>python train_models.py</code>, then restart <code>python app.py</code>.</div>
+    {% endif %}
+
+    <main class="main-content">
+      <!-- OVERVIEW -->
+      <section class="view active" id="view-overview">
+        <div class="page-heading"><div><h2>Security Overview</h2><p>Real-time Network Monitoring, Attack Forecasting, Detection and Risk Analysis</p></div><div class="heading-actions"><span class="live-badge">● Live</span><button class="btn secondary" id="refreshBtn">Refresh</button></div></div>
+
+        <div class="kpi-grid five">
+          <article class="kpi blue"><div class="kpi-symbol">◆</div><div><span>Total Packets</span><strong id="kpiPackets">--</strong><small id="kpiPacketsDelta">Current analyzed window</small></div><div class="sparkline" id="sparkPackets"></div></article>
+          <article class="kpi red"><div class="kpi-symbol">✦</div><div><span>Detected Attacks</span><strong id="kpiAttacks">--</strong><small id="kpiAttackRate">Predicted malicious flows</small></div><div class="sparkline" id="sparkAttacks"></div></article>
+          <article class="kpi purple"><div class="kpi-symbol">∿</div><div><span>Anomalies</span><strong id="kpiAnomalies">--</strong><small id="kpiAnomalyRate">Isolation Forest</small></div><div class="sparkline" id="sparkAnomalies"></div></article>
+          <article class="kpi orange"><div class="kpi-symbol">!</div><div><span>High / Critical Risk</span><strong id="kpiHighRisk">--</strong><small id="kpiHighRate">Risk score ≥ 60</small></div><div class="sparkline" id="sparkRisk"></div></article>
+          <article class="kpi green"><div class="kpi-symbol">✓</div><div><span>System Status</span><strong id="kpiStatus">Secure</strong><small>All services running</small></div></article>
+        </div>
+
+        <div class="grid hero-grid">
+          <article class="panel live-analysis">
+            <div class="panel-title"><div><span class="green-dot"></span><h3>Live Threat Analysis</h3></div><span class="status-chip">Real-Time</span></div>
+            <div class="live-body">
+              <div class="gauge-wrap"><div class="risk-gauge" id="riskGauge"><div><strong id="riskScore">0</strong><span>Risk Score</span></div></div><span class="risk-level-badge LOW" id="riskLevel">LOW</span></div>
+              <div class="threat-details">
+                <div class="detail-card"><span>Predicted Attack Type</span><strong id="detailAttack">--</strong></div>
+                <div class="detail-card"><span>LSTM Forecast</span><strong id="detailForecast">--</strong></div>
+                <div class="detail-card"><span>Classification Confidence</span><strong id="detailConfidence">--</strong></div>
+                <div class="detail-card"><span>Anomaly Detection</span><strong id="detailAnomaly">--</strong></div>
+                <div class="detail-card"><span>Source IP</span><strong id="detailSource">--</strong></div>
+                <div class="detail-card"><span>Destination IP</span><strong id="detailDestination">--</strong></div>
+                <div class="detail-card"><span>Protocol / Port</span><strong id="detailProtocol">--</strong></div>
+                <div class="detail-card"><span>Timestamp</span><strong id="detailTimestamp">--</strong></div>
+              </div>
+            </div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-title"><div><span class="purple-dot"></span><h3>Attack Forecasting (LSTM)</h3></div><select id="forecastWindow"><option value="40">Last 40 flows</option><option value="60">Last 60 flows</option><option value="80" selected>Last 80 flows</option></select></div>
+            <div class="chart-lg"><canvas id="forecastChart"></canvas></div>
+          </article>
+        </div>
+
+        <div class="grid three">
+          <article class="panel"><div class="panel-title"><h3>Risk Level Distribution</h3></div><div class="chart-md"><canvas id="riskDistributionChart"></canvas></div></article>
+          <article class="panel"><div class="panel-title"><h3>Attack Type Distribution</h3></div><div class="chart-md"><canvas id="attackTypeChart"></canvas></div></article>
+          <article class="panel"><div class="panel-title"><h3>Protocol Distribution</h3></div><div class="chart-md"><canvas id="protocolChart"></canvas></div></article>
+        </div>
+
+        <div class="grid bottom-grid">
+          <article class="panel events-panel">
+            <div class="panel-title"><h3>Recent Network Events</h3><div class="table-actions"><input id="eventSearch" placeholder="Search events"/><select id="eventRiskFilter"><option value="ALL">All risk</option><option>LOW</option><option>MEDIUM</option><option>HIGH</option><option>CRITICAL</option></select></div></div>
+            <div class="table-wrap"><table><thead><tr><th>#</th><th>Timestamp</th><th>Source IP</th><th>Destination IP</th><th>Protocol</th><th>Attack Type</th><th>Risk</th><th>Action</th></tr></thead><tbody id="eventsBody"></tbody></table></div>
+          </article>
+          <article class="panel"><div class="panel-title"><h3>Top Source IP (Attacks)</h3></div><div class="chart-sm"><canvas id="topIpChart"></canvas></div></article>
+          <article class="panel resource-panel"><div class="panel-title"><h3>System Resource Usage</h3></div><div class="resource-gauges"><div><span class="mini-ring" id="cpuRing">42%</span><small>CPU</small></div><div><span class="mini-ring" id="memoryRing">68%</span><small>Memory</small></div><div><span class="mini-ring" id="diskRing">37%</span><small>Disk</small></div></div><div class="chart-sm"><canvas id="resourceChart"></canvas></div></article>
+        </div>
+
+        <article class="ai-recommendation"><div class="ai-icon">✧</div><div><h3>AI Recommendation</h3><p id="recommendationText">Analyzing the latest network flow...</p></div><button class="btn success" data-view-target="defense">View Detailed Recommendations →</button></article>
+      </section>
+
+      <!-- RISK INTELLIGENCE -->
+      <section class="view" id="view-risk">
+        <div class="page-heading"><div><h2>Risk Intelligence</h2><p>Understand how forecast, malicious probability and anomaly detection combine into the final security risk.</p></div></div>
+        <div class="kpi-grid four"><article class="summary-card"><span>Average Risk</span><strong id="avgRisk">--</strong></article><article class="summary-card"><span>Peak Risk</span><strong id="peakRisk">--</strong></article><article class="summary-card"><span>High/Critical Events</span><strong id="highCritical">--</strong></article><article class="summary-card"><span>Anomaly Rate</span><strong id="riskAnomalyRate">--</strong></article></div>
+        <div class="grid equal"><article class="panel"><div class="panel-title"><h3>Risk Trend</h3></div><div class="chart-lg"><canvas id="riskTrendChart"></canvas></div></article><article class="panel"><div class="panel-title"><h3>Risk Contributions</h3></div><div class="chart-lg"><canvas id="riskContributionChart"></canvas></div></article></div>
+        <div class="grid equal"><article class="panel explainer"><h3>Risk Formula</h3><div class="formula">Risk = 0.50 × LSTM Forecast + 0.35 × Malicious Probability + 15 if Anomaly</div><p>This project reduces false alarms by using <b>malicious probability</b> instead of raw classification confidence. A confident BENIGN result therefore does not automatically increase the risk.</p></article><article class="panel"><h3>Risk Bands</h3><div class="risk-band-list"><div><span class="dot low"></span><b>LOW</b><p>0-29: Normal monitoring.</p></div><div><span class="dot medium"></span><b>MEDIUM</b><p>30-59: Review suspicious activity.</p></div><div><span class="dot high"></span><b>HIGH</b><p>60-79: Investigate and apply controls.</p></div><div><span class="dot critical"></span><b>CRITICAL</b><p>80-100: Immediate analyst attention.</p></div></div></article></div>
+      </section>
+
+      <!-- TRAFFIC MONITOR -->
+      <section class="view" id="view-traffic">
+        <div class="page-heading"><div><h2>Traffic Monitor</h2><p>Explore network flow rate, bytes, packet behavior and communication protocols.</p></div></div>
+        <div class="grid equal"><article class="panel"><div class="panel-title"><h3>Flow Packets / Second</h3></div><div class="chart-lg"><canvas id="packetsChart"></canvas></div></article><article class="panel"><div class="panel-title"><h3>Flow Bytes / Second</h3></div><div class="chart-lg"><canvas id="bytesChart"></canvas></div></article></div>
+        <div class="grid three"><article class="panel"><div class="panel-title"><h3>Forward vs Backward Packets</h3></div><div class="chart-md"><canvas id="directionChart"></canvas></div></article><article class="panel"><div class="panel-title"><h3>Flow Duration</h3></div><div class="chart-md"><canvas id="durationChart"></canvas></div></article><article class="panel"><div class="panel-title"><h3>Protocol Mix</h3></div><div class="chart-md"><canvas id="trafficProtocolChart"></canvas></div></article></div>
+      </section>
+
+      <!-- ATTACK ANALYTICS -->
+      <section class="view" id="view-attacks">
+        <div class="page-heading"><div><h2>Attack Analytics</h2><p>Inspect attack classes, classification confidence and anomaly behavior.</p></div></div>
+        <div class="kpi-grid four"><article class="summary-card"><span>Top Attack</span><strong id="topAttack">--</strong></article><article class="summary-card"><span>Avg Confidence</span><strong id="avgConfidence">--</strong></article><article class="summary-card"><span>Anomalies</span><strong id="anomalyCount">--</strong></article><article class="summary-card"><span>LSTM Ready</span><strong id="forecastReady">--</strong></article></div>
+        <div class="grid equal"><article class="panel"><div class="panel-title"><h3>Attack Distribution</h3></div><div class="chart-lg"><canvas id="attackDistributionChart"></canvas></div></article><article class="panel"><div class="panel-title"><h3>Latest Class Probabilities</h3></div><div class="chart-lg"><canvas id="classProbabilityChart"></canvas></div></article></div>
+        <div class="grid equal"><article class="panel"><div class="panel-title"><h3>Classification Confidence</h3></div><div class="chart-lg"><canvas id="confidenceChart"></canvas></div></article><article class="panel"><div class="panel-title"><h3>Anomaly Score Trend</h3></div><div class="chart-lg"><canvas id="anomalyScoreChart"></canvas></div></article></div>
+      </section>
+
+      <!-- MODEL INSIGHTS -->
+      <section class="view" id="view-models">
+        <div class="page-heading"><div><h2>Model Insights</h2><p>Performance and role of LSTM, XGBoost and Isolation Forest inside the hybrid architecture.</p></div></div>
+        <div class="model-cards"><article><span>LSTM / GRU Concept</span><strong>Attack Forecasting</strong><p>Learns temporal patterns across sequences of network flows.</p></article><article><span>XGBoost</span><strong>Attack Classification</strong><p>Classifies structured network traffic into attack categories.</p></article><article><span>Isolation Forest</span><strong>Anomaly Detection</strong><p>Flags unusual behavior that may not match known classes.</p></article></div>
+        <div class="kpi-grid three"><article class="summary-card"><span>XGBoost Accuracy</span><strong id="xgbAccuracy">--</strong></article><article class="summary-card"><span>XGBoost Macro F1</span><strong id="xgbF1">--</strong></article><article class="summary-card"><span>LSTM Accuracy</span><strong id="lstmAccuracy">--</strong></article></div>
+        <div class="grid equal"><article class="panel"><div class="panel-title"><h3>Feature Importance</h3></div><div class="chart-lg"><canvas id="featureImportanceChart"></canvas></div></article><article class="panel"><div class="panel-title"><h3>LSTM Training History</h3></div><div class="chart-lg"><canvas id="lstmHistoryChart"></canvas></div></article></div>
+      </section>
+
+      <!-- DEFENSE -->
+      <section class="view" id="view-defense">
+        <div class="page-heading"><div><h2>Defense Center</h2><p>Human-in-the-loop response guidance generated from the current hybrid AI result.</p></div></div>
+        <div class="defense-hero"><span class="risk-level-badge LOW" id="defenseRiskBadge">LOW</span><div><h3 id="defenseTitle">Continue normal monitoring</h3><p id="defenseDetail">Waiting for analyzed traffic.</p></div></div>
+        <div class="grid equal"><article class="panel"><h3>Recommended Response Steps</h3><ol class="steps-list" id="defenseSteps"></ol></article><article class="panel"><h3>Response Playbook</h3><div class="playbook"><div><b>1. Validate</b><p>Confirm the alert using flow logs and source/destination behavior.</p></div><div><b>2. Contain</b><p>Rate-limit or block suspicious traffic only after analyst verification.</p></div><div><b>3. Investigate</b><p>Inspect ports, protocol patterns, repeated connections and affected assets.</p></div><div><b>4. Learn</b><p>Store validated labels to support future model retraining.</p></div></div></article></div>
+      </section>
+
+      <!-- MANUAL TEST -->
+      <section class="view" id="view-manual">
+        <div class="page-heading"><div><h2>Manual Traffic Test</h2><p>Enter a network flow manually and send it through the same classification, anomaly and risk pipeline.</p></div></div>
+        <article class="panel"><div class="manual-actions"><button class="btn secondary" id="normalSampleBtn">Load Normal Sample</button><button class="btn secondary" id="attackSampleBtn">Load Suspicious Sample</button></div><div class="form-grid" id="manualForm"></div><button class="btn primary large" id="predictBtn">Analyze Traffic</button><div class="manual-result" id="manualResult">Enter values and click Analyze Traffic.</div></article>
+      </section>
+
+      <!-- REPORTS -->
+      <section class="view" id="view-reports">
+        <div class="page-heading"><div><h2>Reports</h2><p>Operational summary generated from the currently analyzed traffic window.</p></div></div>
+        <div class="report-grid"><article class="report-card"><h3>Security Summary</h3><p id="reportSummary">Loading...</p></article><article class="report-card"><h3>Highest Risk Observation</h3><p id="reportHighest">Loading...</p></article><article class="report-card"><h3>Most Frequent Predicted Attack</h3><p id="reportAttack">Loading...</p></article><article class="report-card"><h3>Analyst Note</h3><p>This dashboard is a decision-support prototype. Use validated network evidence before taking disruptive action.</p></article></div>
+        <article class="panel"><div class="panel-title"><h3>Risk & Detection Report Chart</h3><button class="btn secondary" onclick="window.print()">Print / Save as PDF</button></div><div class="chart-lg"><canvas id="reportChart"></canvas></div></article>
+      </section>
+
+      <!-- DATASET -->
+      <section class="view" id="view-dataset">
+        <div class="page-heading"><div><h2>Dataset Explorer</h2><p>Inspect the demo network traffic dataset used to train and demonstrate the project.</p></div></div>
+        <div class="kpi-grid four"><article class="summary-card"><span>Dataset Rows</span><strong id="datasetRows">--</strong></article><article class="summary-card"><span>Mean Packets/s</span><strong id="meanPackets">--</strong></article><article class="summary-card"><span>Mean Bytes/s</span><strong id="meanBytes">--</strong></article><article class="summary-card"><span>Sequence Length</span><strong>{{ sequence_length }}</strong></article></div>
+        <div class="grid equal"><article class="panel"><div class="panel-title"><h3>Label Distribution</h3></div><div class="chart-lg"><canvas id="datasetLabelChart"></canvas></div></article><article class="panel"><div class="panel-title"><h3>Protocol Distribution</h3></div><div class="chart-lg"><canvas id="datasetProtocolChart"></canvas></div></article></div>
+      </section>
+
+      <!-- GUIDE -->
+      <section class="view" id="view-guide">
+        <div class="page-heading"><div><h2>Project Guide</h2><p>Implementation workflow and VS Code execution steps.</p></div></div>
+        <div class="pipeline"><span>Network Traffic</span><b>→</b><span>Preprocessing</span><b>→</b><span>LSTM Forecast</span><b>+</b><span>XGBoost Classification</span><b>+</b><span>Isolation Forest</span><b>→</b><span>Risk Engine</span><b>→</b><span>Dashboard & Defense</span></div>
+        <article class="panel guide"><h3>Run in VS Code</h3><pre>python -m venv venv
+venv\Scripts\activate
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+python generate_demo_data.py
+python train_models.py
+python app.py</pre><p>Open <b>http://127.0.0.1:5000</b> in your browser. Python 3.11 is recommended.</p><h3>Important</h3><p>The forecasting component estimates the likelihood of attack-related activity based on learned temporal network patterns. It is an early-warning and decision-support mechanism, not a guarantee that a future attack will occur.</p></article>
+      </section>
+    </main>
+
+    <footer class="footer"><span>© 2026 CyberShield AI | Network Security with Artificial Intelligence</span><span>Secure Networks • Smarter Decisions • A Safer Tomorrow</span></footer>
+  </div>
+</div>
+<script>window.CYBERSHIELD_FEATURES = {{ features|tojson }};</script>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
+
